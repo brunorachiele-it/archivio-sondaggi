@@ -893,8 +893,12 @@
 
     async function githubPutFile(path, contentStr, message, token) {
       const url = "https://api.github.com/repos/" + REPO_OWNER + "/" + REPO_NAME + "/contents/" + path;
+      const ghHeaders = {
+        "Authorization": "Bearer " + token,
+        "Accept": "application/vnd.github+json"
+      };
       let sha = null;
-      const check = await fetch(url, { headers: { Authorization: "Bearer " + token } });
+      const check = await fetch(url + "?t=" + Date.now(), { headers: ghHeaders });
       if (check.ok) {
         const data = await check.json();
         sha = data.sha;
@@ -906,7 +910,7 @@
       if (sha) payload.sha = sha;
       const res = await fetch(url, {
         method: "PUT",
-        headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+        headers: Object.assign({}, ghHeaders, { "Content-Type": "application/json" }),
         body: JSON.stringify(payload)
       });
       if (!res.ok) throw new Error("Errore GitHub su " + path + " (" + res.status + ")");
